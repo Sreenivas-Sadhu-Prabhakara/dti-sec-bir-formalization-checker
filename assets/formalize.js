@@ -129,7 +129,10 @@
       docs: ["DTI or SEC certificate and the barangay clearance", "Lease contract or title; a location sketch", "The unified business application form, and any clearance your city or town lists"],
       fee: function () { return { kind: "enter", key: "mayor", label: "Mayor's permit assessment: local business tax and fees (from your city or town)" }; },
       time: function (p, F) { return "Longest processing time under RA 11032: " + F.simpleDays.value + " working days (simple) or " + F.complexDays.value + " (complex), " + F.technicalDays.value + " for highly technical or risky activities, extendable once. Your city's Citizen's Charter states its own time."; },
-      output: function () { return "Mayor's permit, valid one year"; } },
+      output: function (p) {
+        return p.renewal === "anniversary" ? "Mayor's permit, renewed every year on the date it was issued"
+          : "Mayor's permit. Renew it every year " + (p.renewal === "jan31" ? "in January" : "by 20 January") + " (your city or town's setting above), which can be only weeks after you got it";
+      } },
 
     { id: "bir", when: ALWAYS, kind: "required", requires: ["mayor", "dti", "sec"],
       title: "Register with the BIR: TIN and Certificate of Registration (Form 2303)",
@@ -321,11 +324,11 @@
     else if (n.assets > F.bmbeAssetCap.value) V("bmbe", "BMBE eligibility (asset test only)", "no", formatPeso(n.assets) + " is more than the BMBE limit of " + formatPeso(F.bmbeAssetCap.value) + " (land excluded), so the BMBE step is not listed.", ["bmbeAssetCap"]);
     else V("bmbe", "BMBE eligibility (asset test only)", "yes", formatPeso(n.assets) + " is not more than the BMBE limit of " + formatPeso(F.bmbeAssetCap.value) + " (land excluded): you may apply. The Negosyo Center applies the full rules; this checks the asset figure only.", ["bmbeAssetCap"]);
     if (p.retailer) {
-      if (!p.lgu) V("brgytax", "Small retailer: local business tax", "unknown", "Not assessed: choose whether the place is a city or a municipality.", ["brgyRetailCity"]);
-      else if (n.sales == null) V("brgytax", "Small retailer: local business tax", "unknown", na("sales"), [p.lgu === "city" ? "brgyRetailCity" : "brgyRetailTown"]);
+      if (!p.lgu) V("brgytax", "Small retailer: taxed only by the barangay", "unknown", "Not assessed: choose whether the place is a city or a municipality.", ["brgyRetailCity"]);
+      else if (n.sales == null) V("brgytax", "Small retailer: taxed only by the barangay", "unknown", na("sales"), [p.lgu === "city" ? "brgyRetailCity" : "brgyRetailTown"]);
       else {
         var cap = p.lgu === "city" ? F.brgyRetailCity : F.brgyRetailTown;
-        V("brgytax", "Small retailer: local business tax", n.sales <= cap.value ? "yes" : "no",
+        V("brgytax", "Small retailer: taxed only by the barangay", n.sales <= cap.value ? "yes" : "no",
           n.sales <= cap.value ? "A store with yearly sales of " + formatPeso(n.sales) + " (" + formatPeso(cap.value) + " or less in a " + p.lgu + ") is taxed on its sales only by the barangay, at up to 1%. The test uses the previous calendar year's sales. You still need the barangay clearance and the permit steps; ask the BPLO what it charges."
             : formatPeso(n.sales) + " is above " + formatPeso(cap.value) + ": the city or town's local business tax applies, at the rate in its ordinance.", [cap.id]);
       }
@@ -347,6 +350,16 @@
     res.renewals.push({ text: "BMBE certificate, if you get one: renew every " + F.bmbeYears.value + " years.", src: F.bmbeYears.src });
     res.renewals.push({ text: "Keep books and records for " + F.booksYears.value + " years.", src: F.booksYears.src });
     return res;
+  }
+
+  /* Saved state from localStorage (untrusted). Unreadable text is reported as damaged, not opened as empty. */
+  function readSaved(text) {
+    if (text == null) return { input: normalize({}), overrides: {}, damaged: false };
+    var s = null; try { s = JSON.parse(text); } catch (e) { s = null; }
+    if (!s || typeof s !== "object" || Array.isArray(s)) return { input: normalize({}), overrides: {}, damaged: true };
+    var ov = {};
+    if (s.overrides && typeof s.overrides === "object") R.FIGURES.forEach(function (f) { var v = s.overrides[f.id]; if (typeof v === "string") ov[f.id] = v; });
+    return { input: normalize(s.input), overrides: ov, damaged: false };
   }
 
   /* Plain-text checklist for copying or printing. */
@@ -378,5 +391,5 @@
   }
 
   return { ENTITIES: ENTITIES, SCOPES: SCOPES, STEPS: STEPS, RENEWAL: R.RENEWAL, FIGURES: R.FIGURES,
-    parsePeso: parsePeso, formatPeso: formatPeso, figures: figures, normalize: normalize, plan: plan, checklist: checklist, feeText: feeText };
+    parsePeso: parsePeso, formatPeso: formatPeso, figures: figures, normalize: normalize, plan: plan, checklist: checklist, feeText: feeText, readSaved: readSaved };
 });

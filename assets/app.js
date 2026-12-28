@@ -15,11 +15,13 @@
   function today() { var d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
 
   /* ---- saved state (untrusted: normalised through formalize.js) ---- */
-  var saved = {};
-  try { saved = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { saved = {}; }
-  var input = W.normalize(saved.input);
-  var overrides = {};
-  if (saved.overrides && typeof saved.overrides === "object") W.FIGURES.forEach(function (f) { var v = saved.overrides[f.id]; if (typeof v === "string") overrides[f.id] = v; });
+  var rawSaved = null;
+  try { rawSaved = localStorage.getItem(KEY); } catch (e) { rawSaved = null; }
+  var saved = W.readSaved(rawSaved), input = saved.input, overrides = saved.overrides, loadNote = "";
+  if (saved.damaged) {
+    try { localStorage.setItem(KEY + "-damaged", rawSaved); } catch (e) { /* nothing more to do */ }
+    loadNote = "Your saved entries in this browser could not be read, so the page starts empty. A copy was kept under \u201c" + KEY + "-damaged\u201d in this browser's storage.";
+  }
   function save() { try { localStorage.setItem(KEY, JSON.stringify({ input: input, overrides: overrides })); } catch (e) { /* private mode: keep working unsaved */ } }
 
   /* ---- build the fixed controls ---- */
@@ -106,6 +108,7 @@
     $("secfee-field").hidden = !sec;
 
     var msgs = $("msgs"); msgs.textContent = "";
+    if (loadNote) msgs.appendChild(el("p", "note bad", loadNote));
     var plan = $("plan"); plan.textContent = "";
     var vs = $("verdicts"); vs.textContent = "";
     var rs = $("renewals"); rs.textContent = "";

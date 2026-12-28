@@ -182,3 +182,31 @@ test("hiring is flagged as not planned here; the city renewal setting is honoure
   assert.match(W.plan(base({ renewal: "anniversary" }), {}, TODAY).renewals[0].text, /anniversary/);
   assert.match(W.plan(base({ renewal: "bogus" }), {}, TODAY).renewals[0].text, /20 January/);
 });
+
+/* Review (MSME-223). */
+test("review: the small-retailer verdict reads the right way round ('yes' = barangay only, 'no' = city tax applies)", () => {
+  const v = (sales) => verdict(W.plan(base({ retailer: true, sales }), {}, TODAY), "brgytax");
+  assert.equal(v("1,200,000").status, "no");
+  assert.match(v("1,200,000").title, /taxed only by the barangay/);
+  assert.match(v("1,200,000").text, /local business tax applies/);
+  assert.equal(v("45,000").status, "yes");
+  assert.doesNotMatch(v("45,000").title, /local business tax/, "a 'no' badge beside 'local business tax' reads as 'no tax'");
+});
+
+test("review: the mayor's permit is not promised for a full year; it follows the renewal setting", () => {
+  const out = (renewal) => W.plan(base({ renewal }), {}, TODAY).steps.find((s) => s.id === "mayor").output;
+  assert.doesNotMatch(out("jan20"), /valid one year/);
+  assert.match(out("jan20"), /by 20 January/);
+  assert.match(out("jan31"), /in January/);
+  assert.match(out("anniversary"), /date it was issued/);
+  assert.match(out("never-heard-of"), /by 20 January/);
+});
+
+test("review: saved state that cannot be read is reported as damaged, not opened as empty", () => {
+  for (const bad of ['{"input":{"entity":"sole","sal', "5", "[]", "", "null"]) assert.equal(W.readSaved(bad).damaged, true, JSON.stringify(bad));
+  const none = W.readSaved(null);
+  assert.equal(none.damaged, false); assert.equal(none.input.entity, "");
+  const ok = W.readSaved('{"input":{"entity":"sole","sales":"45,000"},"overrides":{"vatThreshold":"3,200,000","nope":"1","dtiCity":7}}');
+  assert.equal(ok.damaged, false); assert.equal(ok.input.entity, "sole"); assert.equal(ok.input.sales, "45,000");
+  assert.deepEqual(ok.overrides, { vatThreshold: "3,200,000" });
+});
