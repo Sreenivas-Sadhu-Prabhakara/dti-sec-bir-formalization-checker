@@ -41,6 +41,7 @@ test("risk 2: every step comes after its prerequisites, and the 'before the TIN 
   for (const r of [sole, corp, W.plan({ entity: "opc" }, {}, TODAY)]) {
     const at = {}; r.steps.forEach((s, i) => { at[s.id] = i; assert.equal(s.n, i + 1); });
     for (const s of r.steps) for (const a of s.after) assert.ok(at[a.id] < at[s.id], `${a.id} before ${s.id}`);
+    for (const s of r.steps) assert.deepEqual(s.after.map((a) => a.n), s.after.map((a) => a.n).sort((x, y) => x - y), "listed in step order");
   }
 });
 

@@ -140,7 +140,7 @@
         var e = BY(ENTITIES, p.entity);
         var d = ["BIR Form " + e.birForm + " (" + (e.birForm === "1901" ? "self-employed individuals and sole proprietors" : "partnerships and corporations") + ")",
           (isSole(p) ? "DTI certificate" : "SEC certificate") + " and the mayor's permit (some offices accept proof that you applied for it)",
-          "Lease contract or title of the business address", "Valid ID; TINs of partners or officers"];
+          "Lease contract or title of the business address", isSole(p) ? "Valid ID" : "Valid IDs and TINs of the partners or officers"];
         if (isSole(p) && p.hasTIN) d.push("Your existing personal TIN: you keep it. A person has one TIN for life, so do not apply for a second one");
         return d;
       },
@@ -275,7 +275,7 @@
         id: id, n: pos[id], kind: s.kind, title: s.title, agency: s.agency, portal: s.portal, why: s.why,
         docs: typeof s.docs === "function" ? s.docs(p) : s.docs.slice(),
         fee: fee, time: s.time(p, F), output: s.output(p, F),
-        after: s.requires.filter(function (r) { return inPlan[r]; }).map(function (r) { return { id: r, n: pos[r], title: STEP[r].title }; })
+        after: s.requires.filter(function (r) { return inPlan[r]; }).map(function (r) { return { id: r, n: pos[r], title: STEP[r].title }; }).sort(function (x, y) { return x.n - y.n; })
       });
     });
     var pick = function (set) { return ordered.filter(function (id) { return set[id] && STEP[id].kind === "required"; }).map(function (id) { return { id: id, n: pos[id], title: STEP[id].title }; }); };
