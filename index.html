@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'">
+  <title>DTI/SEC + BIR formalization checker (Philippines) · Open MSME</title>
+  <meta name="description" content="Pick your business type and city, and see the order to register a Philippine business: DTI or SEC, barangay clearance, mayor's permit, then BIR, books of account and invoices, with documents, sourced fees and legal time limits. Free, and nothing leaves your browser.">
+  <meta name="color-scheme" content="light dark">
+  <meta property="og:title" content="DTI/SEC + BIR formalization checker (Philippines) · Open MSME">
+  <meta property="og:description" content="The registration sequence for a Philippine micro business, with documents, fees, time limits and which steps must come before the BIR TIN and the books of account.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/style.css">
+  <link rel="stylesheet" href="assets/accent.css">
+  <link rel="stylesheet" href="assets/tool.css">
+  <script src="assets/theme-init.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">
+        <span class="dot"></span><b>Open MSME</b><span class="tag">formalization</span>
+      </a>
+      <span class="sp"></span>
+      <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+      <button class="themer" data-themer type="button">Theme</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="wrap">
+        <div class="eyebrow">Finance · Philippines</div>
+        <h1>DTI/SEC + BIR formalization checker</h1>
+        <p class="lede">Going legit is the gate to formal credit, but the order is easy to get wrong. Tell the checker what kind of business you are and where, and it lists every registration in the order the law needs, with the documents, the fees it can source, the time limits, and which steps must come before your BIR TIN and books of account.</p>
+        <div class="who">
+          <span class="pill">Informal sellers going formal</span>
+          <span class="pill reg">DTI · SEC</span>
+          <span class="pill reg">Barangay · Mayor's permit</span>
+          <span class="pill reg">BIR TIN · books · invoices</span>
+        </div>
+      </div>
+    </section>
+
+    <div class="wrap">
+      <div class="cols calc">
+        <section class="card" aria-labelledby="in-h">
+          <h2 id="in-h">Your business</h2>
+          <div class="field">
+            <label for="entity">Type of business</label>
+            <select id="entity"><option value="">— choose —</option></select>
+          </div>
+          <div class="row2">
+            <div class="field">
+              <label for="place">City or municipality <span class="hint">name, for your printout</span></label>
+              <input type="text" id="place" autocomplete="address-level2" placeholder="e.g. the town you operate in">
+            </div>
+            <div class="field">
+              <label for="lgu">It is a</label>
+              <select id="lgu">
+                <option value="">— choose —</option>
+                <option value="city">City</option>
+                <option value="municipality">Municipality (town)</option>
+              </select>
+            </div>
+          </div>
+          <div class="field" id="scope-field">
+            <label for="dtiScope">DTI business-name scope <span class="hint">sets the fee and where the name is protected</span></label>
+            <select id="dtiScope"><option value="">— choose —</option></select>
+          </div>
+          <div class="field">
+            <label for="renewal">Your city or town renews mayor's permits</label>
+            <select id="renewal"></select>
+          </div>
+          <label class="chk" id="tin-field"><input type="checkbox" id="hasTIN"> <span>I already have a personal TIN (from a job or an earlier registration)</span></label>
+          <label class="chk"><input type="checkbox" id="retailer"> <span>It is a store or retailer with a fixed place of business</span></label>
+          <label class="chk"><input type="checkbox" id="hires"> <span>I will hire employees</span></label>
+
+          <h3 class="sub-h">Your figures <span class="hint">optional, in pesos — they drive the tax tests</span></h3>
+          <div class="row2">
+            <div class="field">
+              <label for="sales">Expected yearly gross sales</label>
+              <div class="inp has-pre"><span class="pre">₱</span><input type="text" id="sales" inputmode="decimal" placeholder="e.g. 1,20,000 or 120,000"></div>
+            </div>
+            <div class="field">
+              <label for="assets">Total assets, land excluded</label>
+              <div class="inp has-pre"><span class="pre">₱</span><input type="text" id="assets" inputmode="decimal" placeholder="equipment, stock, cash …"></div>
+            </div>
+          </div>
+          <div class="field" id="liab-field">
+            <label for="liabilities">Total liabilities <span class="hint">for the SEC audit test</span></label>
+            <div class="inp has-pre"><span class="pre">₱</span><input type="text" id="liabilities" inputmode="decimal" placeholder="loans and other debts"></div>
+          </div>
+
+          <h3 class="sub-h">Fees you were quoted <span class="hint">optional — left blank, they stay "not yet known"</span></h3>
+          <div class="row2">
+            <div class="field">
+              <label for="fee-brgy">Barangay clearance</label>
+              <div class="inp has-pre"><span class="pre">₱</span><input type="text" id="fee-brgy" inputmode="decimal"></div>
+            </div>
+            <div class="field">
+              <label for="fee-mayor">Mayor's permit assessment</label>
+              <div class="inp has-pre"><span class="pre">₱</span><input type="text" id="fee-mayor" inputmode="decimal"></div>
+            </div>
+          </div>
+          <div class="field" id="secfee-field">
+            <label for="fee-sec">SEC registration fees <span class="hint">as the SEC portal assesses them</span></label>
+            <div class="inp has-pre"><span class="pre">₱</span><input type="text" id="fee-sec" inputmode="decimal"></div>
+          </div>
+          <p class="small">Saved only in this browser (localStorage). Nothing is sent anywhere.</p>
+        </section>
+
+        <section class="card sticky" aria-labelledby="sum-h">
+          <h2 id="sum-h">Summary</h2>
+          <div aria-live="polite">
+            <div class="result-primary">
+              <div class="k">Register first with</div>
+              <div class="v" id="first">—</div>
+              <div class="sub" id="first-sub">Choose the type of business.</div>
+            </div>
+            <table class="breakdown">
+              <tbody>
+                <tr><td>Steps in your sequence</td><td class="num" id="c-steps">—</td></tr>
+                <tr><td>Before the BIR TIN / Form 2303</td><td class="num" id="c-bir">—</td></tr>
+                <tr><td>Before the books of account</td><td class="num" id="c-books">—</td></tr>
+                <tr class="total"><td>Known fees, required steps</td><td class="num" id="c-fees">—</td></tr>
+              </tbody>
+            </table>
+            <p class="small fee-gap" id="fee-gap"></p>
+            <div id="msgs"></div>
+          </div>
+          <div class="btnrow">
+            <button class="btn primary" id="copy" type="button">Copy checklist</button>
+            <button class="btn ghost" id="print" type="button">Print / Save PDF</button>
+            <button class="btn ghost" id="reset" type="button">Clear all</button>
+          </div>
+          <p class="small" id="copy-msg" role="status"></p>
+        </section>
+      </div>
+
+      <section class="card" aria-labelledby="plan-h">
+        <h2 id="plan-h">Your registration sequence</h2>
+        <p class="small" id="plan-empty">Choose the type of business above to see the steps.</p>
+        <ol class="plan" id="plan"></ol>
+      </section>
+
+      <section class="card" aria-labelledby="v-h">
+        <h2 id="v-h">What your figures mean</h2>
+        <p class="small">Each test shows the rule it comes from. "Check current rules" marks a figure the law adjusts for inflation, a figure from a single non-government source, or one you replaced.</p>
+        <ul class="verdicts" id="verdicts"></ul>
+      </section>
+
+      <section class="card" aria-labelledby="r-h">
+        <h2 id="r-h">After you register</h2>
+        <ul class="renewals" id="renewals"></ul>
+        <p class="small">For the returns your Form 2303 lists and their due dates, see the Open MSME <a href="https://sreenivas-sadhu-prabhakara.github.io/bir-deadline-calendar-by-taxpayer-type/">BIR deadline calendar</a>. To choose between the 8% option and graduated rates, see <a href="https://sreenivas-sadhu-prabhakara.github.io/ph-8pct-vs-graduated/">8% vs graduated</a>. To issue invoices, see the <a href="https://sreenivas-sadhu-prabhakara.github.io/eopt-compliant-sales-invoice-generator/">sales invoice generator</a>.</p>
+      </section>
+
+      <section class="card" aria-labelledby="f-h">
+        <h2 id="f-h">Figures this tool uses</h2>
+        <p class="small">Every fee, threshold and time limit, with where it came from and when it was read. If the agency shows you a different figure today, type it in: the tool then uses yours and says so.</p>
+        <details class="figbox">
+          <summary>Show every figure, its source, and replace one</summary>
+          <ul class="figs" id="figs"></ul>
+        </details>
+      </section>
+
+      <section class="prose">
+        <h2>How it works</h2>
+        <p>Each registration is a step with prerequisites. The DTI business name (sole proprietors) or the SEC registration (partnerships and corporations) comes first, because every later paper is issued in that name. The barangay clearance must exist before the city or town issues a permit (RA 7160 s.152(c)); the BIR registers you once, on or before you start the business (NIRC s.236(A)); books of account and invoices come after the BIR registration. The checker keeps only the steps that apply to you and sorts them so that each comes after the steps it needs.</p>
+        <p>Fees are added in centavos. Only fees the tool can source, and fees you type in, are added. A fee your barangay or city sets is listed as <strong>not yet known</strong> until you enter it, so the total never looks complete when it is not.</p>
+        <details class="assumptions">
+          <summary>Scope and what to check</summary>
+          <p>A checklist, not legal advice. Document lists vary by office: the office's Citizen's Charter is the final list. Some cities run steps in a different order or accept proof of a pending permit at the BIR.</p>
+          <p>Not covered: cooperatives (CDA), licensed professionals practising their profession, SSS, PhilHealth and Pag-IBIG employer registration, product licences (FDA and others), and the local business tax amount itself.</p>
+          <p>Time limits are the legal maximums under RA 11032 and RA 7160, not a promise of how long an office will take.</p>
+        </details>
+        <div class="note">Part of Open MSME — free, open-source tools for small businesses in India and the Philippines. Nothing you enter leaves your browser.</div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap">
+      <span>Open MSME · open-source tool for MSMEs in India &amp; the Philippines · MIT</span>
+      <span><a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a></span>
+    </div>
+  </footer>
+
+  <script src="assets/ui.js"></script>
+  <script src="assets/rules.js"></script>
+  <script src="assets/formalize.js"></script>
+  <script src="assets/app.js"></script>
+</body>
+</html>

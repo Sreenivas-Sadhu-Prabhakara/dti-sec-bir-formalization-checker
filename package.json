@@ -1,0 +1,6 @@
+{
+  "name": "dti-sec-bir-formalization-checker",
+  "private": true,
+  "license": "MIT",
+  "scripts": { "test": "node --test" }
+}
